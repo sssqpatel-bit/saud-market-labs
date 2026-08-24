@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SAUD GOLD LABS PRO</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Inter,Arial,sans-serif;
+ background:#f5f7fb;
+ color:#182236
+}
+header{
+ position:sticky;top:0;z-index:20;
+ padding:16px 5%;
+ display:flex;justify-content:space-between;align-items:center;
+ background:rgba(255,255,255,.9);
+ backdrop-filter:blur(18px);
+ border-bottom:1px solid #e6e9ef
+}
+.logo{font-size:21px;font-weight:900}
+.logo span{color:#b98b28}
+.live{
+ padding:9px 14px;border-radius:30px;
+ background:#e9faf3;color:#078d61;
+ font-size:11px;font-weight:900
+}
+.dot{
+ display:inline-block;width:8px;height:8px;border-radius:50%;
+ background:#08a875;margin-right:6px;
+ animation:pulse 1s infinite
+}
+@keyframes pulse{50%{opacity:.3;transform:scale(1.5)}}
+
+main{width:min(1100px,94%);margin:auto;padding:22px 0 45px}
+
+.card{
+ background:#fff;border:1px solid #e7eaf0;
+ border-radius:25px;padding:21px;margin-bottom:17px;
+ box-shadow:0 15px 45px rgba(25,40,70,.07)
+}
+.small{
+ color:#8b94a3;font-size:11px;font-weight:800;
+ letter-spacing:.7px
+}
+.price{
+ font-size:clamp(42px,10vw,70px);
+ font-weight:950;letter-spacing:-3px;margin:5px 0
+}
+.gold{color:#b98b28}
+.green{color:#078d61}
+.red{color:#df4660}
+.gray{color:#7c8797}
+
+.grid{
+ display:grid;grid-template-columns:repeat(4,1fr);gap:10px
+}
+.box{
+ background:#fafbfc;border:1px solid #edf0f4;
+ border-radius:16px;padding:14px
+}
+.box b{display:block;font-size:17px;margin-top:6px}
+
+.chartTitle{
+ display:flex;justify-content:space-between;align-items:center;
+ margin:7px 0 10px
+}
+canvas{
+ width:100%;height:360px;
+ border-radius:18px;background:#fbfcfe
+}
+
+.signalHead{
+ display:flex;justify-content:space-between;align-items:center
+}
+.signal{
+ font-size:31px;font-weight:950;margin-top:5px
+}
+.score{font-size:34px;font-weight:950}
+
+.bar{
+ height:8px;background:#edf0f3;border-radius:20px;
+ overflow:hidden;margin:14px 0
+}
+.bar i{
+ display:block;height:100%;width:0;
+ transition:.5s
+}
+
+.setup{
+ display:grid;grid-template-columns:repeat(4,1fr);gap:10px
+}
+.setup .box b{font-size:18px}
+
+.indicators{
+ display:grid;grid-template-columns:repeat(2,1fr);gap:10px
+}
+.ind{
+ padding:15px;border:1px solid #e9ecf1;
+ border-radius:17px;background:#fff
+}
+.indTop{
+ display:flex;justify-content:space-between;align-items:center
+}
+.badge{
+ padding:6px 9px;border-radius:9px;
+ font-size:10px;font-weight:900
+}
+.buy{background:#e8faf2;color:#078d61}
+.sell{background:#ffedf1;color:#df4660}
+.wait{background:#fff6df;color:#9a751b}
+
+.reason{
+ margin-top:16px;padding:15px;border-radius:16px;
+ background:#f8f9fb;font-size:13px;line-height:1.6
+}
+
+.refresh{
+ border:0;background:#182236;color:white;
+ padding:10px 14px;border-radius:12px;
+ font-weight:800
+}
+
+.footer{
+ text-align:center;color:#9099a7;font-size:11px;padding:20px
+}
+
+@media(max-width:700px){
+ .grid,.setup{grid-template-columns:1fr 1fr}
+ .indicators{grid-template-columns:1fr}
+ canvas{height:290px}
+}
+
+@media(max-width:430px){
+ header{padding:14px}
+ .logo{font-size:18px}
+ main{width:94%}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">SAUD <span>GOLD LABS PRO</span></div>
+ <div class="live"><span class="dot"></span>5M LIVE</div>
+</header>
+
+<main>
+
+<div class="card">
+
+ <div class="small">XAU / USD · GOLD SPOT · 5 MIN</div>
+
+ <div id="price" class="price">Loading...</div>
+
+ <div id="change" class="gray">Connecting to market...</div>
+
+ <div class="grid" style="margin-top:18px">
+
+  <div class="box">
+   <div class="small">5M HIGH</div>
+   <b id="high">—</b>
+  </div>
+
+  <div class="box">
+   <div class="small">5M LOW</div>
+   <b id="low">—</b>
+  </div>
+
+  <div class="box">
+   <div class="small">MARKET TREND</div>
+   <b id="trend">—</b>
+  </div>
+
+  <div class="box">
+   <div class="small">CONFIRMATION</div>
+   <b id="scoreTop">—</b>
+  </div>
+
+ </div>
+</div>
+
+<div class="card">
+
+ <div class="chartTitle">
+  <div>
+   <div class="small">LIVE MARKET CHART</div>
+   <h2 style="margin:4px 0">Gold / USD</h2>
+  </div>
+
+  <button class="refresh" onclick="loadData()">↻ Refresh</button>
+ </div>
+
+ <canvas id="chart"></canvas>
+
+ <div class="small" style="margin-top:10px">
+   Last candle: <span id="lastTime">—</span>
+ </div>
+
+</div>
+
+<div class="card">
+
+ <div class="signalHead">
+
+  <div>
+   <div class="small">PROFESSIONAL MARKET ANALYSIS</div>
+   <div id="signal" class="signal gray">ANALYZING</div>
+  </div>
+
+  <div id="score" class="score">—/6</div>
+
+ </div>
+
+ <div class="bar">
+  <i id="bar"></i>
+ </div>
+
+ <div class="setup">
+
+  <div class="box">
+   <div class="small">ENTRY ZONE</div>
+   <b id="entry">WAIT</b>
+  </div>
+
+  <div class="box">
+   <div class="small">STOP LOSS</div>
+   <b id="sl" class="red">—</b>
+  </div>
+
+  <div class="box">
+   <div class="small">TARGET 1</div>
+   <b id="tp1" class="green">—</b>
+  </div>
+
+  <div class="box">
+   <div class="small">TARGET 2</div>
+   <b id="tp2" class="green">—</b>
+  </div>
+
+ </div>
+
+ <div class="reason">
+  <b>Analyst View</b>
+  <div id="reason">Waiting for confirmation...</div>
+ </div>
+
+</div>
+
+<h3>6 Indicator Confirmation</h3>
+
+<div class="card">
+ <div id="indicators" class="indicators"></div>
+</div>
+
+<div class="card">
+
+ <div class="small">ENGINE STATUS</div>
+
+ <div style="margin-top:10px;line-height:1.8;font-size:13px">
+  <b>Symbol:</b> XAU/USD<br>
+  <b>Timeframe:</b> 5 Minutes<br>
+  <b>Data:</b> <span class="green">LIVE API</span><br>
+  <b>Auto Refresh:</b> 60 Seconds<br>
+  <b>Engine:</b> 6-Indicator Confirmation
+ </div>
+
+</div>
+
+</main>
+
+<div class="footer">
+SAUD GOLD LABS PRO · XAU/USD 5M<br>
+Technical analysis only · No guaranteed profit
+</div>
+
+<script>
+
+let candles=[];
+
+const $=id=>document.getElementById(id);
+
+function num(x){
+ return x==null ? null : Number(x);
+}
+
+function fmt(x){
+ return x==null ? "—" : Number(x).toFixed(3);
+}
+
+function signalClass(s){
+ if(s==="BUY" || s==="STRONG BUY") return "buy";
+ if(s==="SELL" || s==="STRONG SELL") return "sell";
+ return "wait";
+}
+
+function drawChart(){
+
+ const canvas=$("chart");
+ const ctx=canvas.getContext("2d");
+
+ const w=canvas.clientWidth;
+ const h=canvas.clientHeight;
+ const d=window.devicePixelRatio||1;
+
+ canvas.width=w*d;
+ canvas.height=h*d;
+
+ ctx.setTransform(d,0,0,d,0,0);
+ ctx.clearRect(0,0,w,h);
+
+ const data=candles.slice(-70);
+
+ if(!data.length)return;
+
+ let hi=Math.max(...data.map(x=>x.high));
+ let lo=Math.min(...data.map(x=>x.low));
+
+ let range=hi-lo || 1;
+ let step=w/data.length;
+ let candleWidth=Math.max(3,step*.52);
+
+ ctx.strokeStyle="#e8ecf2";
+ ctx.lineWidth=1;
+
+ for(let i=1;i<6;i++){
+
+  let y=h*i/6;
+
+  ctx.beginPath();
+  ctx.moveTo(0,y);
+  ctx.lineTo(w,y);
+  ctx.stroke();
+
+ }
+
+ data.forEach((x,i)=>{
+
+  let xx=i*step+step/2;
+
+  let y=v=>h-(v-lo)/range*h*.88;
+
+  let yo=y(x.open);
+  let yc=y(x.close);
+  let yh=y(x.high);
+  let yl=y(x.low);
+
+  let up=x.close>=x.open;
+
+  ctx.strokeStyle=up?"#079866":"#df4660";
+  ctx.fillStyle=ctx.strokeStyle;
+
+  ctx.beginPath();
+  ctx.moveTo(xx,yh);
+  ctx.lineTo(xx,yl);
+  ctx.stroke();
+
+  ctx.fillRect(
+   xx-candleWidth/2,
+   Math.min(yo,yc),
+   candleWidth,
+   Math.max(2,Math.abs(yc-yo))
+  );
+
+ });
+
+}
+
+function renderIndicators(list){
+
+ $("indicators").innerHTML=list.map(x=>{
+
+  const cls=signalClass(x.signal);
+
+  let value="";
+
+  if(x.value!==null && x.value!==undefined){
+   value=" · "+Number(x.value).toFixed(2);
+  }
+
+  return `
+   <div class="ind">
+    <div class="indTop">
+     <b>${x.name}</b>
+     <span class="badge ${cls}">
+      ${x.signal}
+     </span>
+    </div>
+    <div class="small" style="margin-top:8px">
+     Current reading${value}
+    </div>
+   </div>
+  `;
+
+ }).join("");
+
+}
+
+function renderReason(a){
+
+ let text="";
+
+ if(a.signal==="WAIT"){
+
+  text=
+  "No high-confidence setup right now. " +
+  "Indicator confirmation is mixed, so the engine is avoiding a forced entry.";
+
+ }else{
+
+  text=
+  a.signal+
+  " confirmed with "+
+  Math.max(a.buy_score,a.sell_score)+
+  "/6 indicator agreement. "+
+  "Entry zone and targets are calculated from current volatility (ATR).";
+
+ }
+
+ $("reason").textContent=text;
+}
+
+async function loadData(){
+
+ try{
+
+  $("change").textContent="Updating live market data...";
+  $("change").className="gray";
+
+  const response=
+   await fetch("/api/analysis?t="+Date.now());
+
+  const data=await response.json();
+
+  if(data.status!=="ok"){
+   throw new Error(data.message||"API error");
+  }
+
+  candles=data.candles||[];
+
+  const a=data.analysis;
+
+  $("price").textContent="$"+fmt(a.price);
+
+  if(candles.length>1){
+
+   const previous=candles[candles.length-2].close;
+
+   const change=
+    ((a.price-previous)/previous)*100;
+
+   $("change").textContent=
+    (change>=0?"▲ +":"▼ ")+
+    change.toFixed(3)+
+    "% · LIVE";
+
+   $("change").className=
+    change>=0?"green":"red";
+  }
+
+  const recent=candles.slice(-12);
+
+  $("high").textContent=
+   "$"+fmt(Math.max(...recent.map(x=>x.high)));
+
+  $("low").textContent=
+   "$"+fmt(Math.min(...recent.map(x=>x.low)));
+
+  const trend=
+   a.ema20>a.ema50?"BULLISH":"BEARISH";
+
+  $("trend").textContent=trend;
+
+  $("trend").className=
+   trend==="BULLISH"?"green":"red";
+
+  const strongest=
+   Math.max(a.buy_score,a.sell_score);
+
+  $("scoreTop").textContent=
+   strongest+"/6";
+
+  $("score").textContent=
+   strongest+"/6";
+
+  $("signal").textContent=a.signal;
+
+  $("signal").className=
+   "signal "+
+   signalClass(a.signal);
+
+  $("bar").style.width=
+   (strongest/6*100)+"%";
+
+  $("bar").style.background=
+   a.signal.includes("SELL")?
+   "#df4660":"#079866";
+
+  if(a.entry_low!==null){
+
+   $("entry").textContent=
+    fmt(a.entry_low)+" – "+fmt(a.entry_high);
+
+   $("sl").textContent=fmt(a.stop_loss);
+   $("tp1").textContent=fmt(a.target1);
+   $("tp2").textContent=fmt(a.target2);
+
+  }else{
+
+   $("entry").textContent="WAIT";
+   $("sl").textContent="—";
+   $("tp1").textContent="—";
+   $("tp2").textContent="—";
+
+  }
+
+  renderIndicators(a.indicators);
+
+  renderReason(a);
+
+  $("lastTime").textContent=
+   candles.at(-1)?.time||"—";
+
+  drawChart();
+
+ }catch(error){
+
+  $("price").textContent="DATA ERROR";
+
+  $("change").textContent=error.message;
+
+  $("change").className="red";
+
+ }
+
+}
+
+loadData();
+
+setInterval(loadData,60000);
+
+window.addEventListener("resize",drawChart);
+
+</script>
+
+</body>
+</html>
